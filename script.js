@@ -502,6 +502,7 @@ function place() {
     badge();
     vch = null;
     const msg = encodeURIComponent(`Halo, saya ${nm}. Pesanan ${id}:\n` + o.items.map(i => `- ${i.n} (${i.v}) x${i.q}`).join("\n") + `\nTotal ${fmt(t.t)} · ${st.pay}\nAlamat: ${ad}`);
+    $("#mk").innerHTML = `<div class=empty style="padding:30px 10px"><div style="font-size:60px;color:var(--sky)">${ic("check")}</div><h2>Pesanan berhasil dibuat</h2><p>Nomor pesanan <b>${id}</b><br>Total ${fmt(t.t)} · ${st.pay}</p><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><a class=btn style="text-decoration:none" target=_blank rel=noopener href="">Konfirmasi via WhatsApp</a><button class="btn o" data-close=ovk>Lanjut belanja</button></div></div>`;
     $("#dr").classList.remove("on");
 }
 
