@@ -276,7 +276,7 @@ function renderGrid() {
 }
 
 function renderShops() {
-    $("#shops").innerHTML = [["all", "SkyMart", "Semua toko dalam satu tempat"], ["f", SH.f.n, SH.f.d], ["n", SH.n.n, SH.n.d]].map(([k, n, d]) => `<button class="shop ${st.shop == k ? "on" : ""}" data-s=${k}><span class=av>${k == "all" ? "S" : SH[k].i}</span><span><b>${n}</b><small>${d}</small></span></button>`).join("");
+    $("#shops").innerHTML = [["all", "BebasShop", "Semua toko dalam satu tempat"], ["f", SH.f.n, SH.f.d], ["n", SH.n.n, SH.n.d]].map(([k, n, d]) => `<button class="shop ${st.shop == k ? "on" : ""}" data-s=${k}><span class=av>${k == "all" ? "S" : SH[k].i}</span><span><b>${n}</b><small>${d}</small></span></button>`).join("");
 }
 
 function renderCats() {
