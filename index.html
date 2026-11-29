@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SkyMart – Bucket Snack & Kuku Palsu</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="top"><div class="wrap"><span>Gratis ongkir min. belanja Rp100.000 · Pakai kode SKY10</span><span>Bantuan · Jadi Penjual · Ikuti kami</span></div></div>
+<header><div class="wrap">
+<div class="hd"><div class="logo">SkyMart<small>Belanja manis, langit cerah</small></div>
+<form class="search" id="sf"><input id="q" placeholder="Cari bucket snack, kuku palsu, atau toko…" aria-label="Cari produk"><button>Cari</button></form>
+<button class="ib" id="bw" aria-label="Favorit"><i data-ic="heart"></i><span class="t"> Favorit</span><span class="badge" id="bwn">0</span></button>
+<button class="ib" id="bo" aria-label="Pesanan"><i data-ic="box"></i><span class="t"> Pesanan</span></button>
+<button class="ib" id="bc" aria-label="Keranjang"><i data-ic="cart"></i><span class="t"> Keranjang</span><span class="badge" id="bcn">0</span></button></div>
+<div class="cats" id="cats"></div></div></header>
+<main class="wrap">
+<section class="hero" id="hero" aria-label="Promo"></section>
+<div class="svc"><div><i data-ic="truck"></i> Gratis Ongkir<b>min. Rp100.000</b></div><div><i data-ic="cash"></i> Bayar di Tempat<b>COD tersedia</b></div><div><i data-ic="shield"></i> Garansi Rusak<b>Ganti baru 7 hari</b></div><div><i data-ic="ticket"></i> Voucher Toko<b>SKY10 · ONGKIRGRATIS</b></div></div>
+<section class="sec" id="flash"><div class="sh"><h2><i data-ic="bolt"></i> Flash Sale</h2><div class="cd" id="cd"></div></div><div class="row" id="frow"></div></section>
+<section class="shops" id="shops"></section>
+<section class="sec" id="catalog"><div class="sh"><h2 id="ct">Semua Produk</h2><span id="cc" style="color:var(--mute)"></span></div>
+<div class="bar"><select id="so" aria-label="Urutkan"><option value="pop">Paling populer</option><option value="new">Terbaru</option><option value="lo">Harga terendah</option><option value="hi">Harga tertinggi</option><option value="rt">Rating tertinggi</option></select>
+<input id="mn" type="number" min="0" placeholder="Harga min" aria-label="Harga minimum"><input id="mx" type="number" min="0" placeholder="Harga maks" aria-label="Harga maksimum">
+<select id="rf" aria-label="Rating"><option value="0">Semua rating</option><option value="4.5">4.5 ke atas</option><option value="4.8">4.8 ke atas</option></select></div>
+<div class="grid" id="grid"></div></section>
+</main>
+<footer class="ft"><div class="wrap"><div><h4>SkyMart</h4>Marketplace kecil untuk hadiah manis dan kuku cantik buatan tangan.</div><div><h4>Toko</h4>Olshop Femesyacristi<br>NailsArt 68</div><div><h4>Bantuan</h4>Cara pesan · Pengiriman · Pengembalian · Hubungi via WhatsApp</div></div></footer>
+
+<div class="ov" id="ovp"><div class="md" id="mp"></div></div>
+<div class="ov" id="ovk"><div class="md" id="mk"></div></div>
+<div class="ov" id="ovo"><div class="md" id="mo"></div></div>
+<aside class="dr" id="dr" aria-label="Keranjang"><header><span>Keranjang Saya</span><button class="x" style="position:static" id="dx"><i data-ic="close"></i></button></header><div class="ls" id="cl"></div><footer id="cf"></footer></aside>
+<div class="toast" id="ts"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
