@@ -36,7 +36,7 @@ const SH = {
         d: "Bucket snack cantik untuk ulang tahun, wisuda, dan kejutan"
     },
     n: {
-        n: "NailsArt 68",
+        n: "68 Royal Nails",
         i: "68",
         d: "Kuku palsu handmade, tinggal tempel"
     }
