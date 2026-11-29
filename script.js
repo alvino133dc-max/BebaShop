@@ -411,7 +411,7 @@ function checkout() {
 function drawCo() {
     const t = totals();
     $("#mk").innerHTML = `<button class=x data-close=ovk aria-label=Tutup>${ic("close")}</button><h2>Checkout</h2>
- <div class=fg><div><label for=nm>Nama penerima</label><input id=nm value="${ld("sk_nm", "")}"></div><div><label for=hp>No. WhatsApp</label><input id=hp inputmode=tel value="${ld("sk_hp", "")}"></div><div class=f><label for=ad>Alamat lengkap</label><textarea id=ad rows=2>${ld("sk_ad", "")}</textarea></div></div>
+ <div class=fg><div><label for=nm>Nama penerima</label><input id=nm value="${ld("sk_nm", "")}"><small class=err id=e-nm></small></div><div><label for=hp>No. WhatsApp</label><input id=hp inputmode=tel placeholder="08xxxxxxxxxx" value="${ld("sk_hp", "")}"><small class=err id=e-hp></small></div><div class=f><label for=ad>Alamat lengkap</label><textarea id=ad rows=2 placeholder="Jalan, nomor rumah, kelurahan, kecamatan, kota">${ld("sk_ad", "")}</textarea><small class=err id=e-ad></small></div></div>
  <label>Pengiriman</label>${[["Hemat", 9000, "3-5 hari"], ["Reguler", 15000, "2-3 hari"], ["Express", 25000, "Hari ini / besok"]].map(o => `<label class="opt ${st.ship == o[1] ? "on" : ""}"><input type=radio name=sh data-ship=${o[1]} ${st.ship == o[1] ? "checked" : ""}><span style="flex:1"><b>${o[0]}</b> <small>${o[2]}</small></span><b>${fmt(o[1])}</b></label>`).join("")}
  <label>Pembayaran</label>${["COD", "Transfer Bank", "QRIS", "E-Wallet"].map(o => `<label class="opt ${st.pay == o ? "on" : ""}"><input type=radio name=py data-pay="${o}" ${st.pay == o ? "checked" : ""}>${o == "COD" ? "Bayar di Tempat (COD)" : o}</label>`).join("")}
  <label for=vc>Kode voucher</label><div style="display:flex;gap:8px"><input id=vc placeholder="SKY10 atau ONGKIRGRATIS" value="${vch || ""}"><button class="btn o" data-vch=1 style="white-space:nowrap">Pakai</button></div>
@@ -422,10 +422,61 @@ function drawCo() {
  <button class=btn style="width:100%" data-place=1>Buat Pesanan</button>`;
 }
 
+const VAL = {
+    nm: v => {
+        if (!v) return "Nama belum diisi.";
+        if (/\d/.test(v)) return "Nama salah: tidak boleh mengandung angka.";
+        if (!/^[A-Za-z\u00C0-\u024F .'-]+$/.test(v)) return "Nama salah: hanya boleh huruf, spasi, titik, atau apostrof.";
+        if (v.replace(/[^A-Za-z\u00C0-\u024F]/g, "").length < 3) return "Nama terlalu pendek (minimal 3 huruf).";
+        return "";
+    },
+    hp: v => {
+        if (!v) return "Nomor WhatsApp belum diisi.";
+        if (/[^\d+\s-]/.test(v)) return "Nomor salah: hanya boleh angka (contoh 081234567890).";
+        const d = v.replace(/[\s-]/g, "").replace(/^\+/, "");
+        if (/\+/.test(d)) return "Nomor salah: tanda + hanya boleh di awal.";
+        if (!/^(0|62)/.test(d)) return "Nomor salah: harus diawali 08 atau +62.";
+        if (!/^(08|628)/.test(d)) return "Nomor salah: nomor seluler Indonesia diawali 08 atau +628.";
+        const len = d.startsWith("62") ? d.length - 2 : d.length - 1;
+        if (len < 9) return "Nomor kurang lengkap, terlalu pendek (minimal 10 digit).";
+        if (len > 12) return "Nomor terlalu panjang, periksa kembali (maksimal 13 digit).";
+        return "";
+    },
+    ad: v => {
+        if (!v) return "Alamat belum diisi.";
+        if (v.length < 15) return "Alamat kurang lengkap (minimal 15 karakter: jalan, nomor, kelurahan, kota).";
+        if (v.trim().split(/\s+/).length < 3) return "Alamat kurang lengkap, tulis lebih detail.";
+        if (!/[A-Za-z]/.test(v)) return "Alamat salah: harus berisi nama jalan atau daerah.";
+        return "";
+    }
+};
+
+function checkField(k, focus) {
+    const el = $("#" + k), er = $("#e-" + k);
+    if (!el || !er) return true;
+    const msg = VAL[k](el.value.trim());
+    er.textContent = msg ? "⚠ " + msg : "";
+    el.classList.toggle("bad", !!msg);
+    el.setAttribute("aria-invalid", msg ? "true" : "false");
+    if (msg && focus) el.focus();
+    return !msg;
+}
+
+function validateAll() {
+    const bad = ["nm", "hp", "ad"].filter(k => !checkField(k, false));
+    if (bad.length) {
+        const names = { nm: "nama", hp: "nomor WhatsApp", ad: "alamat" };
+        $("#" + bad[0]).focus();
+        toast("Periksa lagi: " + bad.map(k => names[k]).join(", ") + " belum benar");
+        return false;
+    }
+    return true;
+}
+
 function place() {
     const nm = $("#nm").value.trim(), hp = $("#hp").value.trim(), ad = $("#ad").value.trim();
-    if (!nm || !hp || ad.length < 8)
-        return toast("Lengkapi nama, WhatsApp, dan alamat");
+    if (!validateAll())
+        return;
     sv("sk_nm", nm);
     sv("sk_hp", hp);
     sv("sk_ad", ad);
@@ -451,13 +502,27 @@ function place() {
     badge();
     vch = null;
     const msg = encodeURIComponent(`Halo, saya ${nm}. Pesanan ${id}:\n` + o.items.map(i => `- ${i.n} (${i.v}) x${i.q}`).join("\n") + `\nTotal ${fmt(t.t)} · ${st.pay}\nAlamat: ${ad}`);
-    $("#mk").innerHTML = `<div class=empty style="padding:30px 10px"><div style="font-size:60px;color:var(--sky)">${ic("check")}</div><h2>Pesanan berhasil dibuat</h2><p>Nomor pesanan <b>${id}</b><br>Total ${fmt(t.t)} · ${st.pay}</p><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><a class=btn style="text-decoration:none" target=_blank rel=noopener href="https://wa.me/${WA}?text=${msg}">Konfirmasi via WhatsApp</a><button class="btn o" data-close=ovk>Lanjut belanja</button></div></div>`;
     $("#dr").classList.remove("on");
 }
 
 function drawOrders() {
-    $("#mo").innerHTML = `<button class=x data-close=ovo aria-label=Tutup>${ic("close")}</button><h2>Pesanan Saya</h2>` + (orders.length ? orders.map(o => `<div class=rv><b>${o.id} <small style="font-weight:400;color:var(--mute)">${o.date}</small></b>${o.items.map(i => `${i.n} (${i.v}) ×${i.q}`).join("<br>")}<div class=tot><span>${o.pay} · <b style="color:var(--sky2)">${o.status}</b></span><b>${fmt(o.total)}</b></div></div>`).join("") : "<div class=empty>Belum ada pesanan.</div>");
+    const active = o => o.status == "Diproses" || o.status == "Menunggu pembayaran";
+    $("#mo").innerHTML = `<button class=x data-close=ovo aria-label=Tutup>${ic("close")}</button><h2>Pesanan Saya</h2>` + (orders.length ? orders.map(o => {
+        const cancelled = o.status == "Dibatalkan";
+        const color = cancelled ? "#d93025" : "var(--sky2)";
+        const action = active(o)
+            ? `<button class="btn o ord-btn" data-cancel="${o.id}">Batalkan Pesanan</button>`
+            : `<button class="btn o ord-btn del" data-delord="${o.id}">Hapus Pesanan</button>`;
+        return `<div class=rv><b>${o.id} <small style="font-weight:400;color:var(--mute)">${o.date}</small></b>${o.items.map(i => `${i.n} (${i.v}) ×${i.q}`).join("<br>")}<div class=tot><span>${o.pay} · <b style="display:inline;color:${color}">${o.status}</b></span><b>${fmt(o.total)}</b></div><div class="ord-act">${action}</div></div>`;
+    }).join("") : "<div class=empty>Belum ada pesanan.</div>");
 }
+
+document.addEventListener("focusout", e => {
+    if (["nm", "hp", "ad"].includes(e.target.id)) checkField(e.target.id, false);
+});
+document.addEventListener("input", e => {
+    if (["nm", "hp", "ad"].includes(e.target.id) && e.target.classList.contains("bad")) checkField(e.target.id, false);
+});
 
 /* events */
 document.addEventListener("click", e => {
@@ -479,6 +544,25 @@ document.addEventListener("click", e => {
         sv("sk_wish", wish);
         drawP();
         renderGrid();
+        return;
+    }
+    if (el = g("data-cancel")) {
+        if (!confirm("Yakin ingin membatalkan pesanan " + el.dataset.cancel + "?")) return;
+        const o = orders.find(x => x.id == el.dataset.cancel);
+        if (o) {
+            o.status = "Dibatalkan";
+            sv("sk_ord", orders);
+            drawOrders();
+            toast("Pesanan dibatalkan");
+        }
+        return;
+    }
+    if (el = g("data-delord")) {
+        if (!confirm("Hapus pesanan " + el.dataset.delord + " dari riwayat? Tindakan ini tidak bisa dibatalkan.")) return;
+        orders = orders.filter(x => x.id != el.dataset.delord);
+        sv("sk_ord", orders);
+        drawOrders();
+        toast("Pesanan dihapus");
         return;
     }
     if (el = g("data-close")) {
