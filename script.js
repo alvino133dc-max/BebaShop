@@ -242,12 +242,12 @@ let st = {
     pay: "COD"
 };
 const disc = p => Math.round((1 - p.p / p.o) * 100);
-const toast = m => {
+const toast = (m, ms) => {
     const t = $("#ts");
     t.textContent = m;
     t.classList.add("on");
     clearTimeout(toast.h);
-    toast.h = setTimeout(() => t.classList.remove("on"), 1800);
+    toast.h = setTimeout(() => t.classList.remove("on"), ms || 1800);
 };
 const stars = r => `<span class=star>${ic("star")}</span> ` + r.toFixed(1);
 
@@ -501,8 +501,8 @@ function place() {
     sv("sk_cart", cart);
     badge();
     vch = null;
-    const msg = encodeURIComponent(`Halo, saya ${nm}. Pesanan ${id}:\n` + o.items.map(i => `- ${i.n} (${i.v}) x${i.q}`).join("\n") + `\nTotal ${fmt(t.t)} · ${st.pay}\nAlamat: ${ad}`);
-    $("#mk").innerHTML = `<div class=empty style="padding:30px 10px"><div style="font-size:60px;color:var(--sky)">${ic("check")}</div><h2>Pesanan berhasil dibuat</h2><p>Nomor pesanan <b>${id}</b><br>Total ${fmt(t.t)} · ${st.pay}</p><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><a class=btn style="text-decoration:none" target=_blank rel=noopener href="">Konfirmasi via WhatsApp</a><button class="btn o" data-close=ovk>Lanjut belanja</button></div></div>`;
+    $("#mk").innerHTML = `<div class=empty style="padding:30px 10px"><div style="font-size:60px;color:var(--sky)">${ic("check")}</div><h2>Pesanan berhasil dibuat</h2><p>Nomor pesanan <b>${id}</b><br>Total ${fmt(t.t)} · ${st.pay}<br>Atas nama <b>${nm}</b></p><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class=btn data-close=ovk data-seeord=1>Lihat Pesanan</button><button class="btn o" data-close=ovk>Lanjut belanja</button></div></div>`;
+    toast("✓ Checkout berhasil! Pesanan " + id + " sedang diproses", 3500);
     $("#dr").classList.remove("on");
 }
 
@@ -564,6 +564,12 @@ document.addEventListener("click", e => {
         sv("sk_ord", orders);
         drawOrders();
         toast("Pesanan dihapus");
+        return;
+    }
+    if (g("data-seeord")) {
+        $("#ovk").classList.remove("on");
+        drawOrders();
+        $("#ovo").classList.add("on");
         return;
     }
     if (el = g("data-close")) {
