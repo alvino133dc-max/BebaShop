@@ -24,7 +24,8 @@ const IP = {
     bolt: "M13.5 1 4 13.5h6.2L9 23l10-12.8h-6.4L13.5 1z",
     star: "M12 2l3 6.3 6.9.9-5 4.8 1.2 6.9L12 17.6 5.9 20.9l1.2-6.9-5-4.8 6.9-.9L12 2z",
     close: "M5.7 4.3 12 10.6l6.3-6.3 1.4 1.4-6.3 6.3 6.3 6.3-1.4 1.4-6.3-6.3-6.3 6.3-1.4-1.4 6.3-6.3-6.3-6.3 1.4-1.4z",
-    check: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1.4 14.6-4.2-4.2 1.4-1.4 2.8 2.8 6-6 1.4 1.4-7.4 7.4z"
+    check: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1.4 14.6-4.2-4.2 1.4-1.4 2.8 2.8 6-6 1.4 1.4-7.4 7.4z",
+    user: "M12 2a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 12c4.42 0 8 2.24 8 5v3H4v-3c0-2.76 3.58-5 8-5z"
 };
 const ic = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="${IP[n]}"/></svg>`;
 document.querySelectorAll("[data-ic]").forEach(e => e.outerHTML = ic(e.dataset.ic));
@@ -211,6 +212,7 @@ const VC = {
     n: "Nails"
 };
 const fmt = n => "Rp" + Math.round(n).toLocaleString("id-ID");
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const $ = s => document.querySelector(s);
 const ld = (k, d) => {
     try {
@@ -242,6 +244,41 @@ let st = {
     pay: "COD"
 };
 const disc = p => Math.round((1 - p.p / p.o) * 100);
+/* Panel eksklusif: hanya satu modal/drawer aktif pada satu waktu. */
+function closeAllPanels() {
+    document.querySelectorAll(".ov.on").forEach(el => el.classList.remove("on"));
+    const drawer = $("#dr");
+    if (drawer) drawer.classList.remove("on");
+    const menu = $("#menuDrawer");
+    if (menu) menu.classList.remove("on");
+    const backdrop = $("#menuBackdrop");
+    if (backdrop) backdrop.classList.remove("on");
+    const toggle = $("#menuToggle");
+    if (toggle) toggle.setAttribute("aria-expanded", "false");
+}
+function openPanel(id) {
+    closeAllPanels();
+    const panel = $("#" + id);
+    if (panel) panel.classList.add("on");
+}
+function openShopProfile(shopId) {
+    const shop = SH[shopId];
+    if (!shop) return;
+    const products = P.filter(p => p.s === shopId);
+    const avgRating = products.length
+      ? (products.reduce((sum, p) => sum + Number(p.r || 0), 0) / products.length).toFixed(1)
+      : "—";
+    const target = $("#mshop");
+    target.innerHTML = `
+      <button class="x" data-close="ovshop" aria-label="Tutup">${ic("close")}</button>
+      <div class="shop-cover"><span class="shop-avatar-large">${esc(shop.i)}</span><div><span class="shop-label">PROFIL TOKO</span><h2>${esc(shop.n)}</h2><p>${esc(shop.d)}</p></div></div>
+      <div class="shop-stats"><div><b>${products.length}</b><small>Produk</small></div><div><b>${avgRating}/5</b><small>Rata-rata rating produk</small></div><div><b>Medan</b><small>Pengiriman dari</small></div></div>
+      <div class="shop-about"><h3>Tentang toko</h3><p>${esc(shop.d)}. Temukan produk pilihan dari ${esc(shop.n)} di BebasShop.</p><p class="shop-note">Informasi profil ini merupakan informasi toko yang ditampilkan oleh website.</p></div>
+      <div class="shop-products-head"><h3>Produk dari toko ini</h3><button class="btn o" data-shop-products="${shopId}">Lihat semua</button></div>
+      <div class="grid shop-products">${products.slice(0,4).map(card).join("")}</div>`;
+    openPanel("ovshop");
+}
+
 const toast = (m, ms) => {
     const t = $("#ts");
     t.textContent = m;
@@ -252,7 +289,7 @@ const toast = (m, ms) => {
 const stars = r => `<span class=star>${ic("star")}</span> ` + r.toFixed(1);
 
 function card(p) {
-    return `<article class=pc data-id=${p.id} tabindex=0><div class=im><img src="${IMG[p.im]}" alt="${p.n}" loading=lazy></div><span class=tag>-${disc(p)}%</span><button class="hrt ${wish.includes(p.id) ? "on" : ""}" data-w=${p.id} aria-label="Favorit">${ic("heart")}</button><div class=b><h3>${p.n}</h3><span class=mall>${SH[p.s].n}</span><div><span class=pr>${fmt(p.p)}</span><span class=old>${fmt(p.o)}</span></div><div class=meta><span>${stars(p.r)}</span><span>${p.sold} terjual</span></div></div></article>`;
+    return `<article class=pc data-id=${p.id} tabindex=0><div class=im><img src="${IMG[p.im]}" alt="${p.n}" loading=lazy></div><span class=tag>-${disc(p)}%</span><button class="hrt ${wish.includes(p.id) ? "on" : ""}" data-w=${p.id} aria-label="Favorit">${ic("heart")}</button><div class=b><h3>${p.n}</h3><button type="button" class="mall" data-shop-profile="${p.s}">${SH[p.s].n}</button><div><span class=pr>${fmt(p.p)}</span><span class=old>${fmt(p.o)}</span></div><div class=meta><span>${stars(p.r)}</span><span>${p.sold} terjual</span></div></div></article>`;
 }
 
 function list() {
@@ -260,8 +297,8 @@ function list() {
     const q = st.q.toLowerCase();
     if (q)
         a = a.filter(p => (p.n + p.c + SH[p.s].n + p.d).toLowerCase().includes(q));
-    const mn = +$("#mn").value || 0, mx = +$("#mx").value || 1e12, rf = +$("#rf").value;
-    a = a.filter(p => p.p >= mn && p.p <= mx && p.r >= rf);
+    const rf = +$("#rf").value;
+    a = a.filter(p => p.r >= rf);
     const s = $("#so").value;
     a.sort((x, y) => s == "lo" ? x.p - y.p : s == "hi" ? y.p - x.p : s == "rt" ? y.r - x.r : s == "new" ? y.id - x.id : y.sold - x.sold);
     return a;
@@ -276,7 +313,7 @@ function renderGrid() {
 }
 
 function renderShops() {
-    $("#shops").innerHTML = [["all", "BebasShop", "Semua toko dalam satu tempat"], ["f", SH.f.n, SH.f.d], ["n", SH.n.n, SH.n.d]].map(([k, n, d]) => `<button class="shop ${st.shop == k ? "on" : ""}" data-s=${k}><span class=av>${k == "all" ? "S" : SH[k].i}</span><span><b>${n}</b><small>${d}</small></span></button>`).join("");
+    $("#shops").innerHTML = [["all", "BebasShop", "Semua toko dalam satu tempat"], ["f", SH.f.n, SH.f.d], ["n", SH.n.n, SH.n.d]].map(([k, n, d]) => `<div class="shop ${st.shop == k ? "on" : ""}"><span class=av>${k == "all" ? "S" : SH[k].i}</span><span><b>${n}</b><small>${d}</small></span>${k === "all" ? `<button type="button" class="shop-action" data-s="all">Lihat produk</button>` : `<button type="button" class="shop-action" data-shop-profile="${k}">Profil toko</button>`}</div>`).join("");
 }
 
 function renderCats() {
@@ -318,7 +355,7 @@ function openP(id) {
     st.qty = 1;
     st.vc = VAR[VC[p.s]];
     drawP();
-    $("#ovp").classList.add("on");
+    openPanel("ovp");
 }
 
 function drawP() {
@@ -362,8 +399,9 @@ const badge = () => $("#bcn").textContent = cart.reduce((s, x) => s + x.q, 0);
 const sub = () => cart.reduce((s, x) => s + (P.find(p => p.id == x.id).p + x.vp) * x.q, 0);
 
 function openCart() {
-    $("#dr").classList.add("on");
+    closeAllPanels();
     drawCart();
+    $("#dr").classList.add("on");
 }
 
 function drawCart() {
@@ -404,17 +442,17 @@ function totals() {
 function checkout() {
     if (!cart.length)
         return toast("Keranjang kosong");
-    $("#ovk").classList.add("on");
+    openPanel("ovk");
     drawCo();
 }
 
 function drawCo() {
     const t = totals();
     $("#mk").innerHTML = `<button class=x data-close=ovk aria-label=Tutup>${ic("close")}</button><h2>Checkout</h2>
- <div class=fg><div><label for=nm>Nama penerima</label><input id=nm value="${ld("sk_nm", "")}"><small class=err id=e-nm></small></div><div><label for=hp>No. WhatsApp</label><input id=hp inputmode=tel placeholder="08xxxxxxxxxx" value="${ld("sk_hp", "")}"><small class=err id=e-hp></small></div><div class=f><label for=ad>Alamat lengkap</label><textarea id=ad rows=2 placeholder="Jalan, nomor rumah, kelurahan, kecamatan, kota">${ld("sk_ad", "")}</textarea><small class=err id=e-ad></small></div></div>
+ <div class=fg><div><label for=nm>Nama penerima</label><input id=nm value="${esc(ld("sk_nm", "") || (window.BS_USER && window.BS_USER.name) || "")}"><small class=err id=e-nm></small></div><div><label for=hp>No. WhatsApp</label><input id=hp inputmode=tel placeholder="08xxxxxxxxxx" value="${esc(ld("sk_hp", ""))}"><small class=err id=e-hp></small></div><div class=f><label for=ad>Alamat lengkap</label><textarea id=ad rows=2 placeholder="Jalan, nomor rumah, kelurahan, kecamatan, kota">${esc(ld("sk_ad", ""))}</textarea><small class=err id=e-ad></small></div></div>
  <label>Pengiriman</label>${[["Hemat", 9000, "3-5 hari"], ["Reguler", 15000, "2-3 hari"], ["Express", 25000, "Hari ini / besok"]].map(o => `<label class="opt ${st.ship == o[1] ? "on" : ""}"><input type=radio name=sh data-ship=${o[1]} ${st.ship == o[1] ? "checked" : ""}><span style="flex:1"><b>${o[0]}</b> <small>${o[2]}</small></span><b>${fmt(o[1])}</b></label>`).join("")}
  <label>Pembayaran</label>${["COD", "Transfer Bank", "QRIS", "E-Wallet"].map(o => `<label class="opt ${st.pay == o ? "on" : ""}"><input type=radio name=py data-pay="${o}" ${st.pay == o ? "checked" : ""}>${o == "COD" ? "Bayar di Tempat (COD)" : o}</label>`).join("")}
- <label for=vc>Kode voucher</label><div style="display:flex;gap:8px"><input id=vc placeholder="SKY10 atau ONGKIRGRATIS" value="${vch || ""}"><button class="btn o" data-vch=1 style="white-space:nowrap">Pakai</button></div>
+ ${window.BS_USER ? `<div class=acc-note>${ic("user")}<span>Masuk sebagai <b>${esc(window.BS_USER.email)}</b> · pesanan tercatat di perangkat ini</span></div>` : ""}
  <div style="background:var(--bg);border-radius:12px;padding:12px;margin:14px 0">${cart.map(x => {
         const p = P.find(a => a.id == x.id);
         return `<div class=tot><span>${p.n.slice(0, 34)}… ×${x.q}</span><span>${fmt((p.p + x.vp) * x.q)}</span></div>`;
@@ -493,7 +531,9 @@ function place() {
         pay: st.pay,
         status: st.pay == "COD" ? "Diproses" : "Menunggu pembayaran",
         nm,
-        ad
+        ad,
+        uid: window.BS_USER ? window.BS_USER.uid : null,
+        email: window.BS_USER ? window.BS_USER.email : null
     };
     orders.unshift(o);
     sv("sk_ord", orders);
@@ -569,7 +609,20 @@ document.addEventListener("click", e => {
     if (g("data-seeord")) {
         $("#ovk").classList.remove("on");
         drawOrders();
-        $("#ovo").classList.add("on");
+        openPanel("ovo");
+        return;
+    }
+    if (el = g("data-shop-profile")) {
+        e.stopPropagation();
+        openShopProfile(el.dataset.shopProfile);
+        return;
+    }
+    if (el = g("data-shop-products")) {
+        const sid = el.dataset.shopProducts;
+        closeAllPanels();
+        st.shop = sid; st.cat = "Semua"; st.fav = false;
+        renderShops(); renderCats(); renderGrid();
+        $("#catalog").scrollIntoView({ behavior: "smooth" });
         return;
     }
     if (el = g("data-close")) {
@@ -614,7 +667,7 @@ document.addEventListener("click", e => {
         return;
     }
     if (g("data-vch")) {
-        const v = $("#vc").value.trim().toUpperCase();
+        const v = $("#footer-vc").value.trim().toUpperCase();
         if (["SKY10", "ONGKIRGRATIS"].includes(v)) {
             vch = v;
             toast("Voucher dipakai");
@@ -671,7 +724,7 @@ document.addEventListener("click", e => {
         return;
     }
     if (el = g("data-id")) {
-        $("#ovp").classList.contains("on") && $("#mp").scrollTo(0, 0);
+        closeAllPanels();
         openP(el.dataset.id);
     }
 });
@@ -685,12 +738,41 @@ $("#q").oninput = e => {
     st.q = e.target.value;
     renderGrid();
 };
-["so", "mn", "mx", "rf"].forEach(i => $("#" + i).oninput = renderGrid);
+["so", "rf"].forEach(i => $("#" + i).oninput = renderGrid);
+// Menu garis tiga: semua pintasan akun dan aktivitas belanja dikumpulkan di sini.
+const menuDrawer = $("#menuDrawer");
+function openMainMenu() {
+    closeAllPanels();
+    menuDrawer.classList.add("on");
+    $("#menuBackdrop").classList.add("on");
+    $("#menuToggle").setAttribute("aria-expanded", "true");
+}
+function closeMainMenu() {
+    menuDrawer.classList.remove("on");
+    $("#menuBackdrop").classList.remove("on");
+    $("#menuToggle").setAttribute("aria-expanded", "false");
+}
+$("#menuToggle").onclick = openMainMenu;
+$("#menuClose").onclick = closeMainMenu;
+$("#menuBackdrop").onclick = closeMainMenu;
+menuDrawer.addEventListener("click", e => {
+    const item = e.target.closest("[data-menu-action]");
+    if (!item) return;
+    const action = item.dataset.menuAction;
+    closeMainMenu();
+    if (action === "account") $("#ba").click();
+    if (action === "cart") openCart();
+    if (action === "orders") $("#bo").click();
+    if (action === "favorites") $("#bw").click();
+    if (action === "products") $("#catalog").scrollIntoView({behavior:"smooth"});
+    if (action === "shops") $("#shops").scrollIntoView({behavior:"smooth"});
+    if (action === "help") document.querySelector(".ft").scrollIntoView({behavior:"smooth"});
+});
 $("#bc").onclick = openCart;
 $("#dx").onclick = () => $("#dr").classList.remove("on");
 $("#bo").onclick = () => {
     drawOrders();
-    $("#ovo").classList.add("on");
+    openPanel("ovo");
 };
 $("#bw").onclick = () => {
     st.fav = !st.fav;
@@ -699,16 +781,46 @@ $("#bw").onclick = () => {
     toast(st.fav ? "Menampilkan favorit" : "Menampilkan semua");
 };
 document.addEventListener("keydown", e => {
-    if (e.key == "Escape") {
-        document.querySelectorAll(".ov.on").forEach(o => o.classList.remove("on"));
-        $("#dr").classList.remove("on");
-    }
+    if (e.key == "Escape") closeAllPanels();
     if (e.key == "Enter" && e.target.classList.contains("pc"))
         openP(e.target.dataset.id);
 });
+window.BS = {
+    closePanels: closeAllPanels,
+    toast,
+    icon: ic,
+    fmt,
+    esc,
+    showFavorites: () => {
+        st.fav = true;
+        renderGrid();
+        $("#catalog").scrollIntoView();
+    }
+};
+
 renderHero();
 renderCats();
 renderShops();
 renderFlash();
 renderGrid();
 badge();
+
+// Theme switcher: saved locally on this browser.
+(() => {
+    const btn = document.getElementById("themeToggle");
+    if (!btn) return;
+    const saved = localStorage.getItem("bebasshop-theme") || "light";
+    document.documentElement.dataset.theme = saved;
+    const paint = () => {
+        const dark = document.documentElement.dataset.theme === "dark";
+        btn.innerHTML = `${dark ? "☀" : "☾"} <span class="t">${dark ? "Mode cerah" : "Mode gelap"}</span>`;
+        btn.setAttribute("aria-label", dark ? "Aktifkan mode cerah" : "Aktifkan mode gelap");
+    };
+    paint();
+    btn.addEventListener("click", () => {
+        const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+        document.documentElement.dataset.theme = next;
+        localStorage.setItem("bebasshop-theme", next);
+        paint();
+    });
+})();

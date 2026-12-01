@@ -3,38 +3,144 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>BebasShop</title>
+<title>BebasShop — Marketplace</title>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+
 </head>
 <body>
+
+<section id="auth-view" class="auth-view" hidden>
+  <div class="auth-shell">
+    <aside class="auth-brand">
+      <a class="logo auth-logo" href="#" data-view="shop">BebasShop<small>Bebas Belanja Tanpa Batas</small></a>
+      <div class="auth-brand-copy">
+        <h1>Belanja bebas,<br>akun kamu aman.</h1>
+        <p>Simpan favorit, pantau pesanan, dan checkout lebih cepat dengan satu akun BebasShop.</p>
+        <ul class="auth-perks">
+          <li>✓ Riwayat pesanan tersimpan</li>
+          <li>✓ Favorit tersimpan otomatis</li>
+          <li>✓ Checkout lebih cepat</li>
+        </ul>
+      </div>
+      <div class="auth-art" aria-hidden="true">
+        <img class="art1" src="p2.jpg" alt="">
+        <img class="art2" src="c1.jpg" alt="">
+        <span class="art-badge">Bucket snack &amp; press on nails handmade</span>
+      </div>
+      <div class="auth-trust">© 2026 BebasShop · Medan, Indonesia</div>
+    </aside>
+    <main class="auth-main">
+      <div class="auth-top"><button class="back-link" type="button" data-view="shop">← Kembali ke toko</button></div>
+      <section class="auth-card" aria-labelledby="auth-title">
+        <div class="auth-head">
+          <span class="auth-eyebrow" id="auth-eyebrow">Akun BebasShop</span>
+          <h2 id="auth-title">Masuk ke akunmu</h2>
+          <p id="auth-description">Gunakan email dan password, atau lanjutkan dengan akun Google.</p>
+        </div>
+        <div class="auth-alert" id="auth-alert" role="alert" hidden></div>
+        <div id="auth-forms">
+          <button class="gbtn" type="button" id="google-btn">G Lanjutkan dengan Google</button>
+          <div class="auth-sep"><span>atau gunakan email</span></div>
+          <form id="login-form" novalidate>
+            <div class="field"><label for="login-email">Email</label><input id="login-email" type="email" autocomplete="email" placeholder="nama@email.com" required><small class="field-err" id="login-email-err"></small></div>
+            <div class="field"><label for="login-password">Password</label><div class="pw-wrap"><input id="login-password" type="password" autocomplete="current-password" placeholder="Masukkan password" required><button type="button" class="pw-toggle" data-pw="login-password">Lihat</button></div><small class="field-err" id="login-password-err"></small></div>
+            <div class="auth-inline"><button type="button" class="text-btn" id="forgot-btn">Lupa password?</button></div>
+            <button class="btn" id="login-submit" type="submit">Masuk</button>
+            <p class="auth-foot">Belum punya akun? <button type="button" class="text-btn" data-auth-mode="register">Daftar gratis</button></p>
+          </form>
+          <form id="register-form" novalidate hidden>
+            <div class="field"><label for="reg-name">Nama lengkap</label><input id="reg-name" type="text" autocomplete="name" placeholder="Nama lengkap" required><small class="field-err" id="reg-name-err"></small></div>
+            <div class="field"><label for="reg-email">Email</label><input id="reg-email" type="email" autocomplete="email" placeholder="nama@email.com" required><small class="field-err" id="reg-email-err"></small></div>
+            <div class="field"><label for="reg-password">Password</label><div class="pw-wrap"><input id="reg-password" type="password" autocomplete="new-password" placeholder="Minimal 8 karakter" required><button type="button" class="pw-toggle" data-pw="reg-password">Lihat</button></div><small class="field-err" id="reg-password-err"></small></div>
+            <div class="field"><label for="reg-confirm">Ulangi password</label><input id="reg-confirm" type="password" autocomplete="new-password" placeholder="Ulangi password" required><small class="field-err" id="reg-confirm-err"></small></div>
+            <label class="terms"><input id="reg-terms" type="checkbox"> Saya menyetujui Syarat &amp; Ketentuan.</label>
+            <button class="btn" id="register-submit" type="submit">Buat akun</button>
+            <p class="auth-foot">Sudah punya akun? <button type="button" class="text-btn" data-auth-mode="login">Masuk</button></p>
+          </form>
+          <form id="reset-form" novalidate hidden>
+            <div class="field"><label for="reset-email">Email akun</label><input id="reset-email" type="email" placeholder="nama@email.com" required><small class="field-err" id="reset-email-err"></small></div>
+            <button class="btn" id="reset-submit" type="submit">Kirim tautan reset</button>
+            <p class="auth-foot"><button type="button" class="text-btn" id="reset-back">Kembali ke masuk</button></p>
+          </form>
+        </div>
+        <div class="signed-panel" id="signed-panel" hidden>
+          <div class="signed-avatar" id="signed-avatar"></div><h3>Kamu sudah masuk</h3>
+          <p><b id="signed-name"></b><br><span id="signed-email"></span></p>
+          <button class="btn" type="button" data-view="shop">Lanjut belanja</button>
+          <button class="btn o" type="button" id="signed-logout">Keluar dari akun</button>
+        </div>
+      </section>
+    </main>
+  </div>
+</section>
+
 <div class="top"><div class="wrap"><span>Gratis ongkir min. belanja Rp100.000 · Pakai kode SKY10</span><span>Bantuan · Jadi Penjual · Ikuti kami</span></div></div>
 <header><div class="wrap">
-<div class="hd"><div class="logo">BebasShop<small>Bebas Belanja Tanpa Batas</small></div>
+<div class="hd"><button class="hamburger" id="menuToggle" type="button" aria-label="Buka menu" aria-expanded="false">☰</button><div class="logo">BebasShop<small>Bebas Belanja Tanpa Batas</small></div>
 <form class="search" id="sf"><input id="q" placeholder="Cari bucket snack, kuku palsu, atau toko…" aria-label="Cari produk"><button>Cari</button></form>
+<button class="ib theme-toggle" id="themeToggle" type="button" aria-label="Ganti tema">☾ <span class="t">Mode gelap</span></button>
+<button class="ib acct" id="ba" aria-label="Masuk atau daftar akun"><i data-ic="user"></i><span class="t"> Masuk</span></button>
 <button class="ib" id="bw" aria-label="Favorit"><i data-ic="heart"></i><span class="t"> Favorit</span><span class="badge" id="bwn">0</span></button>
 <button class="ib" id="bo" aria-label="Pesanan"><i data-ic="box"></i><span class="t"> Pesanan</span></button>
 <button class="ib" id="bc" aria-label="Keranjang"><i data-ic="cart"></i><span class="t"> Keranjang</span><span class="badge" id="bcn">0</span></button></div>
 <div class="cats" id="cats"></div></div></header>
 <main class="wrap">
 <section class="hero" id="hero" aria-label="Promo"></section>
-<div class="svc"><div><i data-ic="truck"></i> Gratis Ongkir<b>min. Rp100.000</b></div><div><i data-ic="cash"></i> Bayar di Tempat<b>COD tersedia</b></div><div><i data-ic="shield"></i> Garansi Rusak<b>Ganti baru 7 hari</b></div><div><i data-ic="ticket"></i> Voucher Toko<b>SKY10 · ONGKIRGRATIS</b></div></div>
+<div class="svc"><div><i data-ic="truck"></i> Gratis Ongkir<b>min. Rp100.000</b></div><div><i data-ic="cash"></i> Bayar di Tempat<b>COD tersedia</b></div><div><i data-ic="shield"></i> Garansi Rusak<b>Ganti baru 7 hari</b></div></div>
 <section class="sec" id="flash"><div class="sh"><h2><i data-ic="bolt"></i> Flash Sale</h2><div class="cd" id="cd"></div></div><div class="row" id="frow"></div></section>
 <section class="shops" id="shops"></section>
 <section class="sec" id="catalog"><div class="sh"><h2 id="ct">Semua Produk</h2><span id="cc" style="color:var(--mute)"></span></div>
 <div class="bar"><select id="so" aria-label="Urutkan"><option value="pop">Paling populer</option><option value="new">Terbaru</option><option value="lo">Harga terendah</option><option value="hi">Harga tertinggi</option><option value="rt">Rating tertinggi</option></select>
-<input id="mn" type="number" min="0" placeholder="Harga min" aria-label="Harga minimum"><input id="mx" type="number" min="0" placeholder="Harga maks" aria-label="Harga maksimum">
 <select id="rf" aria-label="Rating"><option value="0">Semua rating</option><option value="4.5">4.5 ke atas</option><option value="4.8">4.8 ke atas</option></select></div>
 <div class="grid" id="grid"></div></section>
 </main>
-<footer class="ft"><div class="wrap"><div><h4>BebasShop</h4>Belanja bebas sampai puas.</div><div><h4>Toko</h4>Olshop Femesyacristi<br>68 Royal Nails</div><div><h4>Bantuan</h4>Cara pesan · Pengiriman · Pengembalian · Hubungi via WhatsApp</div></div></footer>
+<footer class="ft"><div class="wrap footer-grid"><div><h4>BebasShop</h4><p>Belanja bebas sampai puas.</p><small>Marketplace pilihan untuk kebutuhan sehari-hari.</small></div><div><h4>Toko</h4><p>Olshop Femesyacristi<br>68 Royal Nails</p></div><div><h4>Bantuan</h4><p>Cara pesan · Pengiriman<br>Pengembalian · Hubungi via WhatsApp</p></div><div class="footer-voucher"><h4>Voucher Belanja</h4><p>Gunakan kode voucher saat berbelanja.</p><div class="footer-voucher-form"><input id="footer-vc" placeholder="Masukkan kode voucher" aria-label="Kode voucher"><button class="btn" type="button" data-vch="1">Gunakan</button></div><small>Kode tersedia: SKY10 dan ONGKIRGRATIS</small></div></div><div class="footer-bottom">© 2026 BebasShop. Semua hak dilindungi.</div></footer>
 
 <div class="ov" id="ovp"><div class="md" id="mp"></div></div>
 <div class="ov" id="ovk"><div class="md" id="mk"></div></div>
 <div class="ov" id="ovo"><div class="md" id="mo"></div></div>
+<div class="ov" id="ovu"><div class="md acc" id="mu" aria-label="Dashboard akun"></div></div>
+ <div class="ov" id="ovshop"><div class="md shop-profile-modal" id="mshop"></div></div>
+<div class="menu-backdrop" id="menuBackdrop"></div>
+<aside class="menu-drawer" id="menuDrawer" aria-label="Menu utama">
+  <div class="menu-head"><div><b>Menu BebasShop</b><small>Pusat akun dan belanja</small></div><button type="button" id="menuClose" aria-label="Tutup menu">×</button></div>
+  <nav class="menu-links" aria-label="Navigasi dashboard">
+    <button type="button" data-menu-action="account"><span>👤</span><span><b>Dashboard Akun</b><small>Profil dan informasi akun</small></span><i>›</i></button>
+    <button type="button" data-menu-action="cart"><span>🛒</span><span><b>Keranjang</b><small>Produk yang akan dibeli</small></span><i>›</i></button>
+    <button type="button" data-menu-action="orders"><span>📦</span><span><b>Pesanan Saya</b><small>Lihat status dan riwayat pesanan</small></span><i>›</i></button>
+    <button type="button" data-menu-action="favorites"><span>♡</span><span><b>Produk Favorit</b><small>Kumpulan produk pilihanmu</small></span><i>›</i></button>
+  </nav>
+  <div class="menu-divider"></div>
+  <nav class="menu-links menu-secondary" aria-label="Menu lainnya">
+    <button type="button" data-menu-action="products"><span>⌕</span><span><b>Jelajahi Produk</b><small>Temukan barang pilihan</small></span><i>›</i></button>
+    <button type="button" data-menu-action="shops"><span>🏬</span><span><b>Daftar Toko</b><small>Lihat toko di BebasShop</small></span><i>›</i></button>
+    <button type="button" data-menu-action="help"><span>ⓘ</span><span><b>Bantuan</b><small>Informasi dan kontak</small></span><i>›</i></button>
+  </nav>
+  <div class="menu-foot">© 2026 BebasShop · Belanja bebas tanpa batas</div>
+</aside>
 <aside class="dr" id="dr" aria-label="Keranjang"><header><span>Keranjang Saya</span><button class="x" style="position:static" id="dx"><i data-ic="close"></i></button></header><div class="ls" id="cl"></div><footer id="cf"></footer></aside>
 <div class="toast" id="ts"></div>
 
-<script src="script.js"></script>
+<script src="firebase-config.js"></script>
+ <script>
+ window.setAppView = function(view) {
+   const authView = document.getElementById("auth-view");
+   const shopNodes = Array.from(document.body.children).filter(el => el.id !== "auth-view");
+   const showShop = view !== "auth";
+   if (authView) authView.hidden = showShop;
+   shopNodes.forEach(el => { el.hidden = !showShop; });
+   document.body.classList.toggle("auth-mode", !showShop);
+   window.scrollTo({top:0, behavior:"instant"});
+ };
+ window.setAppView("auth");
+ document.addEventListener("click", function(e) {
+   const trigger = e.target.closest("[data-view]");
+   if (trigger && trigger.dataset.view === "shop") window.setAppView("shop");
+ });
+ </script>
+ <script src="script.js"></script>
+ <script type="module" src="auth-page.js"></script>
+ <script type="module" src="auth.js"></script>
 </body>
 </html>
